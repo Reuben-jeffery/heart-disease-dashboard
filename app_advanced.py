@@ -7,9 +7,8 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import confusion_matrix, accuracy_score
 
-# -------------------------------
 # Load and preprocess dataset
-# -------------------------------
+
 @st.cache_data
 def load_data(file_path: str) -> pd.DataFrame:
     df = pd.read_csv(file_path)
@@ -19,9 +18,8 @@ def load_data(file_path: str) -> pd.DataFrame:
 
 df = load_data("Heart_Disease_Prediction.csv.csv")
 
-# -------------------------------
 # Train model
-# -------------------------------
+
 X = df.drop("Heart Disease", axis=1)
 y = df["Heart Disease"]
 
@@ -36,12 +34,12 @@ X_test_scaled = scaler.transform(X_test)
 model = RandomForestClassifier(random_state=42)
 model.fit(X_train_scaled, y_train)
 
-# -------------------------------
 # Streamlit UI
-# -------------------------------
+
 st.title("Heart Disease Prediction Dashboard (Modest Edition)")
 
 # Sidebar inputs
+
 st.sidebar.header("Patient Input")
 inputs = {}
 for col in X.columns:
@@ -51,9 +49,8 @@ for col in X.columns:
 input_df = pd.DataFrame([inputs])
 input_scaled = scaler.transform(input_df)
 
-# -------------------------------
 # Prediction section
-# -------------------------------
+
 st.subheader("Prediction Result")
 pred = model.predict(input_scaled)[0]
 proba = model.predict_proba(input_scaled)[0]
@@ -62,9 +59,8 @@ risk_prob = proba[1] if len(proba) > 1 else 0.0
 st.write("Heart Disease Risk: **Yes**" if pred == 1 else "Heart Disease Risk: **No**")
 st.write(f"Risk Probability: {risk_prob:.2f}")
 
-# -------------------------------
 # Evaluation section
-# -------------------------------
+
 st.subheader("Model Evaluation")
 
 accuracy = accuracy_score(y_test, model.predict(X_test_scaled))
@@ -78,9 +74,8 @@ ax_cm.set_ylabel("Actual")
 ax_cm.set_title("Confusion Matrix")
 st.pyplot(fig_cm)
 
-# -------------------------------
 # Feature Importance
-# -------------------------------
+
 st.subheader("Feature Importance")
 importances = model.feature_importances_
 importance_df = pd.DataFrame({"Feature": X.columns, "Importance": importances}).sort_values(by="Importance", ascending=False)
@@ -90,8 +85,7 @@ sns.barplot(x="Importance", y="Feature", data=importance_df, ax=ax_imp)
 ax_imp.set_title("Feature Importance")
 st.pyplot(fig_imp)
 
-# -------------------------------
 # Dataset Overview
-# -------------------------------
+
 st.subheader("Dataset Overview")
 st.bar_chart(df["Heart Disease"].value_counts())
